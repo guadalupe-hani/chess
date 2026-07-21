@@ -1,0 +1,99 @@
+plugins {
+    // Apply the java Plugin to add support for Java.
+    id 'java'
+
+    // Apply the spotless Plugin to add support for code formatting in Java with Spotless.
+    id 'com.diffplug.spotless'
+
+    // Apply the kover Plugin to add support for code coverage. Works over JVM bytecode,
+    // so it covers Java too.
+    id 'org.jetbrains.kotlinx.kover'
+
+    // Apply the checkstyle Plugin to add support for static code analysis in Java with Checkstyle
+    id 'checkstyle'
+}
+
+def githubUser = project.findProperty("github.user") ?: System.getenv("GITHUB_USER")
+def githubToken = project.findProperty("github.token") ?: System.getenv("GITHUB_TOKEN")
+
+repositories {
+    // Use Maven Central for resolving dependencies.
+    mavenCentral()
+
+    maven {
+        url = uri("https://maven.pkg.github.com/austral-ingsis/chess-ui")
+        credentials {
+            username = githubUser
+            password = githubToken
+        }
+    }
+
+    maven {
+        url = uri("https://maven.pkg.github.com/austral-ingsis/simple-client-server")
+        credentials {
+            username = githubUser
+            password = githubToken
+        }
+    }
+}
+
+dependencies {
+    constraints {
+        // Define dependency versions as constraints
+        implementation 'org.apache.commons:commons-text:1.11.0'
+    }
+
+    // Use JUnit Jupiter for testing.
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    // Chess test framework
+    testImplementation 'edu.austral.dissis.chess:test-framework:1.4.0'
+
+    implementation("edu.austral.dissis.chess:chess-ui:4.0.0")
+}
+
+// Apply a specific Java toolchain to ease working on different environments.
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+// Test settings
+tasks.named('test') {
+    // Use JUnit Platform for unit tests.
+    useJUnitPlatform()
+}
+
+// Code formatting configuration
+spotless {
+    java {
+        googleJavaFormat()
+    }
+}
+
+// Coverage configuration
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(80)
+            }
+        }
+        total {
+            html {
+                onCheck = true
+            }
+        }
+    }
+}
+
+// Static code analysis configuration
+checkstyle {
+    toolVersion = '10.3.3'
+
+    ignoreFailures = false
+    maxWarnings = 0
+}

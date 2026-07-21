@@ -1,0 +1,81 @@
+plugins {
+    id 'application-conventions'
+    id("org.openjfx.javafxplugin").version("0.1.0")
+}
+
+dependencies {
+    implementation 'org.apache.commons:commons-text'
+
+    // chess-ui expone Observable en GameView.inputEvents(), pero no la propaga como 'api'.
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.8'
+
+    implementation 'edu.austral.dissis.chess:simple-client-server:1.2.0'
+}
+
+javafx {
+    // Define the JavaFX version to use.
+    version = "25"
+    modules = ['javafx.graphics', 'javafx.controls']
+
+}
+
+
+application {
+    // Define the main class for the application.
+    mainClass = 'edu.austral.dissis.chess.engine.chess.variants.standard.StandardChessApp'
+}
+
+tasks.register('runCheckers', JavaExec) {
+    group = 'application'
+    description = 'Runs the international checkers application.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'edu.austral.dissis.chess.engine.checkers.CheckersApp'
+}
+
+tasks.register('runProgressive', JavaExec) {
+    group = 'application'
+    description = 'Runs progressive chess.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'edu.austral.dissis.chess.engine.chess.variants.progressive.ProgressiveChessApp'
+}
+
+tasks.register('runFischer', JavaExec) {
+    group = 'application'
+    description = 'Runs Fischer Random chess.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'edu.austral.dissis.chess.engine.chess.variants.fischer.FischerChessApp'
+}
+
+tasks.register('runCapablanca', JavaExec) {
+    group = 'application'
+    description = 'Runs Capablanca chess.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'edu.austral.dissis.chess.engine.chess.variants.capablanca.CapablancaChessApp'
+}
+
+tasks.register('runOnlineServer', JavaExec) {
+    group = 'application'
+    description = 'Runs the authoritative LAN server and local white client.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'edu.austral.dissis.chess.engine.app.OnlineServerApp'
+}
+
+tasks.register('runOnlineClient', JavaExec) {
+    group = 'application'
+    description = 'Runs a LAN client configured in NetworkConfig.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'edu.austral.dissis.chess.engine.app.OnlineClientApp'
+}
+
+// The JavaFX plugin configures only the standard `run` task automatically.
+// Reuse the same module-path setup for the additional JavaFX entrypoints.
+tasks.withType(JavaExec).configureEach {
+    if (name != 'run') {
+        doFirst {
+            def runtimeClasspath = classpath
+            def javafxClasspath = runtimeClasspath.filter { file -> file.name.startsWith('javafx-') }
+            classpath = runtimeClasspath.filter { file -> !file.name.startsWith('javafx-') }
+            jvmArgs '--module-path', javafxClasspath.asPath, '--add-modules', 'javafx.graphics,javafx.controls'
+        }
+    }
+}

@@ -1,0 +1,27 @@
+package edu.austral.dissis.chess.engine.common;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public record ExtinctionRule(PieceType watched) implements WinCondition {
+
+  @Override
+  public Optional<GameOver> check(Board board, List<Team> teams) {
+    Set<Team> survivors = teamsHaving(board, watched);
+    boolean someoneExtinct = teams.stream().anyMatch(team -> !survivors.contains(team));
+    return someoneExtinct ? winnerAmong(survivors) : Optional.empty();
+  }
+
+  private Optional<GameOver> winnerAmong(Set<Team> survivors) {
+    return survivors.stream().findFirst().map(GameOver::new);
+  }
+
+  private Set<Team> teamsHaving(Board board, PieceType type) {
+    return board.pieces().values().stream()
+        .filter(piece -> piece.type() == type)
+        .map(Piece::team)
+        .collect(Collectors.toSet());
+  }
+}
