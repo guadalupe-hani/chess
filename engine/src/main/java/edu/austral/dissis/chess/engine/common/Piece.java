@@ -13,12 +13,14 @@ public record Piece(PieceType type, Team team, List<MovementRule> rules, boolean
 
   public Set<Position> legalDestinations(Position from, Board board) {
     Set<Position> destinations = new HashSet<>();
+    //recorro todas las reglas y pido sus destinos
     for (MovementRule rule : rules) {
-      destinations.addAll(rule.destinations(from, board, this));
+      destinations.addAll(rule.destinations(from, board, this)); //se suman destinos de c/u
     }
     return Set.copyOf(destinations);
   }
 
+  // = pero suma attacks
   public Set<Position> attackedSquares(Position from, Board board) {
     Set<Position> attacked = new HashSet<>();
     for (MovementRule rule : rules) {

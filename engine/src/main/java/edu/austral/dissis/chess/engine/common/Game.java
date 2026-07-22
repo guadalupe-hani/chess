@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 public final class Game implements Playable {
 
   private final List<Team> teams;
-  private final TurnPolicy turnPolicy;
-  private final MoveRuleset ruleset;
+  private final TurnPolicy turnPolicy; //reglas
+  private final MoveRuleset ruleset; //jugadas
   private final List<WinCondition> winConditions;
 
   private final List<GameState> history;
@@ -36,19 +36,21 @@ public final class Game implements Playable {
     if (!activeTeam().equals(turn.team())) {
       return new Rejected("No es el turno de " + turn.team().name());
     }
+    //exclusivo checkers
     if (state().continuation().map(c -> !c.requiredStart().equals(turn.start())).orElse(false)) {
       return new Rejected("Debe continuar la captura con la misma pieza");
     }
     return switch (ruleset.resolve(state(), turn)) {
       case IllegalMove illegal -> new Rejected(illegal.reason());
       case LegalMove legal -> {
-        GameState next = advanceTo(legal, turn);
+        GameState next = advanceTo(legal, turn); //avanzo el historial
         yield new Played(next, winner(next));
       }
     };
   }
 
   private GameState advanceTo(LegalMove legal, Turn turn) {
+    //turn policy calcula prox estado
     GameState following =
         turnPolicy.afterMove(state(), legal.board(), turn, legal.captured(), ruleset);
 
@@ -62,7 +64,7 @@ public final class Game implements Playable {
     return winConditions.stream()
         .map(condition -> condition.check(next, next.board(), teams))
         .flatMap(Optional::stream)
-        .findFirst();
+        .findFirst(); //prgunto todas las win cond y me quedo con la primera
   }
 
   public boolean undo() {
@@ -90,6 +92,7 @@ public final class Game implements Playable {
   }
 
   public Set<Position> legalDestinations(Position from) {
+    //hay captura en curso y no arranca de la obligada -> no hay mov legales
     if (state().continuation().map(c -> !c.requiredStart().equals(from)).orElse(false)) {
       return Set.of();
     }
@@ -97,17 +100,19 @@ public final class Game implements Playable {
     return board
         .getPiece(from)
         .filter(piece -> piece.team().equals(activeTeam()))
+        //si pasa los filtros
         .map(
             piece ->
-                piece.legalDestinations(from, board).stream()
+                piece.legalDestinations(from, board).stream() //filtra todas las posibles
                     .filter(
                         to ->
                             ruleset.resolve(state(), new Turn(from, to, activeTeam()))
-                                instanceof LegalMove)
+                                instanceof LegalMove) //filtra los realmente legales a To
                     .collect(Collectors.toUnmodifiableSet()))
-        .orElseGet(Set::of);
+        .orElseGet(Set::of); //caso no hay pieza o es del otro equipo
   }
 
+  //para arrancar en una pos particular
   public Game withBoard(Board newBoard) {
     return new Game(newBoard, teams, turnPolicy, ruleset, winConditions);
   }
@@ -121,7 +126,7 @@ public final class Game implements Playable {
   }
 
   public Team activeTeam() {
-    return teams.get((state().turnNumber() - 1) % teams.size());
+    return teams.get((state().turnNumber() - 1) % teams.size()); //indices matchea equipos
   }
 
   public List<Team> teams() {

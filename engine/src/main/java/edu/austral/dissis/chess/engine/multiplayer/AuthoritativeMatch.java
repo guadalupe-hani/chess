@@ -8,10 +8,11 @@ import edu.austral.dissis.chess.engine.common.Rejected;
 import edu.austral.dissis.chess.engine.common.Team;
 import edu.austral.dissis.chess.engine.common.Turn;
 
+//partida del servidor, estado verdadero del juego
 public final class AuthoritativeMatch {
   private final OnlineGameDefinition definition;
   private final Game game;
-  private long revision;
+  private long revision; //numero de version del tablero
   private String winner;
 
   public AuthoritativeMatch(OnlineGameDefinition definition) {
@@ -44,10 +45,12 @@ public final class AuthoritativeMatch {
     return MoveResult.success();
   }
 
+  //traduce rol de red al team interno del juego
   private Team teamFor(PlayerRole role) {
     return game.teams().get(role == PlayerRole.WHITE ? 0 : 1);
   }
 
+  //rta del servidor
   public record MoveResult(boolean accepted, String reason) {
     static MoveResult success() {
       return new MoveResult(true, null);

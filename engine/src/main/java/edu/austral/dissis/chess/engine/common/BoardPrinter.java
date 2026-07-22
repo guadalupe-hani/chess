@@ -7,6 +7,7 @@ public final class BoardPrinter {
 
   private BoardPrinter() {}
 
+  //diferencia equipos con mayus y minus
   public static String render(Board board) {
     Team upper = upperTeam(board);
     StringBuilder grid = new StringBuilder();
@@ -32,10 +33,11 @@ public final class BoardPrinter {
     return piece.team().equals(upper) ? initial : initial.toLowerCase(Locale.ROOT);
   }
 
+  //decide cual es mayus
   private static Team upperTeam(Board board) {
     return board.pieces().values().stream()
         .map(Piece::team)
-        .min(Comparator.comparing(Team::name))
+        .min(Comparator.comparing(Team::name)) //upper es el menor alfabetic
         .orElse(new Team(""));
   }
 }

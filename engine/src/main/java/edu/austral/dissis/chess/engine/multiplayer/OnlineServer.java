@@ -17,11 +17,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+//maneja la red y asigna los roles
 public final class OnlineServer implements AutoCloseable {
   private final String bindHost;
   private final int requestedPort;
-  private final AuthoritativeMatch match;
-  private final Map<String, Connection> connections = new ConcurrentHashMap<>();
+  private final AuthoritativeMatch match; //partida oficial
+  private final Map<String, Connection> connections = new ConcurrentHashMap<>(); //guarda clientes conectados
   private final Map<String, PendingConnection> pendingConnections = new ConcurrentHashMap<>();
   private final java.util.Set<String> closedClients = ConcurrentHashMap.newKeySet();
   private final ScheduledExecutorService connectionScheduler =
@@ -42,6 +43,7 @@ public final class OnlineServer implements AutoCloseable {
     this.match = new AuthoritativeMatch(definition);
   }
 
+  //arranca y mnaeja el puerto ocupado
   public synchronized void start() throws IOException {
     if (running) {
       return;
@@ -58,6 +60,7 @@ public final class OnlineServer implements AutoCloseable {
     try {
       server.start();
     } catch (RuntimeException exception) {
+      //recorre las causas
       BindException bindException = findBindException(exception);
       if (bindException == null) {
         throw exception;
@@ -110,6 +113,7 @@ public final class OnlineServer implements AutoCloseable {
     return client;
   }
 
+  //asigna x orden de llegada
   private synchronized PlayerRole assignRole() {
     if (!whiteAssigned) {
       whiteAssigned = true;
@@ -122,6 +126,7 @@ public final class OnlineServer implements AutoCloseable {
     return PlayerRole.SPECTATOR;
   }
 
+  //
   private void handleMove(MovePayload payload) {
     Connection sender = connections.get(payload.token());
     if (sender == null) {

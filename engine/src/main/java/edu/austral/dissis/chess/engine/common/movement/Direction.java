@@ -19,6 +19,7 @@ public record Direction(int dx, int dy) {
   public static final List<Direction> DIAGONAL = List.of(NE, NW, SE, SW);
   public static final List<Direction> ALL = List.of(N, S, E, W, NE, NW, SE, SW);
 
+  //dada una posicion devuelve la siguiente en esa direcc
   public Position from(Position position) {
     return position.add(dx, dy);
   }

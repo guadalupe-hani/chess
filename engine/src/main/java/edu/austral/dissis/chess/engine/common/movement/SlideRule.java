@@ -12,13 +12,14 @@ public record SlideRule(Direction direction) implements MovementRule {
   @Override
   public Set<Position> destinations(Position from, Board board, Piece self) {
     Set<Position> reachable = new HashSet<>();
-    Position current = direction.from(from);
+    Position current = direction.from(from); //primera casilla en esa direcc
+    //camina en esa direcc hasta que encuentra algo
     while (board.isEmpty(current)) {
-      reachable.add(current);
-      current = direction.from(current);
+      reachable.add(current); //agrego como destino valido
+      current = direction.from(current); //avanzo un paso
     }
     if (board.hasEnemyOf(current, self.team())) {
-      reachable.add(current);
+      reachable.add(current); //la agrego
     }
     return reachable;
   }

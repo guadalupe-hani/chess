@@ -9,10 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/**
- * El contrato clave: cada pieza física conserva su id mientras exista, aunque cambie de posición o
- * (en promoción) de tipo.
- */
+
 class PieceIdTrackerTest {
 
   private static final String W = "WHITE";

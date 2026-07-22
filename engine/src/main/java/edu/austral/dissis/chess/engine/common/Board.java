@@ -26,6 +26,7 @@ public record Board(int columns, int rows, Map<Position, Piece> pieces) {
     return getPiece(position).map(piece -> !piece.team().equals(team)).orElse(false);
   }
 
+  //mueve una pieza
   public MoveResult execute(Turn turn) {
     Optional<String> error = validate(turn);
     if (error.isPresent()) {
@@ -33,6 +34,7 @@ public record Board(int columns, int rows, Map<Position, Piece> pieces) {
     }
     Piece piece = getPiece(turn.start()).orElseThrow();
     Board next = withoutPieceAt(turn.start()).withPieceAt(turn.end(), piece.markMoved());
+    //tablero viejo
     boolean captured =
         getPiece(turn.end()).map(existing -> !existing.team().equals(turn.team())).orElse(false);
     return new LegalMove(next, captured);
@@ -51,18 +53,20 @@ public record Board(int columns, int rows, Map<Position, Piece> pieces) {
   }
 
   private Optional<String> legalityError(Piece piece, Turn turn) {
-    boolean legal = piece.legalDestinations(turn.start(), this).contains(turn.end());
+    boolean legal = piece.legalDestinations(turn.start(), this).contains(turn.end()); //pos destino esta entre permitidos?
     return legal
         ? Optional.empty()
         : Optional.of("Movimiento ilegal de " + turn.start() + " a " + turn.end());
   }
 
+  //agregar una pieza
   public Board withPieceAt(Position position, Piece piece) {
     Map<Position, Piece> copy = new HashMap<>(pieces);
     copy.put(position, piece);
     return new Board(columns, rows, copy);
   }
 
+  //sacar una pieza
   public Board withoutPieceAt(Position position) {
     Map<Position, Piece> copy = new HashMap<>(pieces);
     copy.remove(position);

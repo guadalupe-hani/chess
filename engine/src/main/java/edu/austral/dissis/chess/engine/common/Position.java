@@ -3,8 +3,10 @@ package edu.austral.dissis.chess.engine.common;
 import java.util.ArrayList;
 import java.util.List;
 
+//casilla como par de coordenadas (x,y)
 public record Position(int x, int y) {
 
+  //desplazarse un paso
   public Position add(int dx, int dy) {
     return new Position(this.x + dx, this.y + dy);
   }
@@ -13,6 +15,7 @@ public record Position(int x, int y) {
     return new Differencial(this.x - other.x, this.y - other.y);
   }
 
+  //devuevle todas las casillas estrictamente del medio
   public List<Position> middlePositions(Position end) {
     int stepX = Integer.signum(end.x - this.x);
     int stepY = Integer.signum(end.y - this.y);

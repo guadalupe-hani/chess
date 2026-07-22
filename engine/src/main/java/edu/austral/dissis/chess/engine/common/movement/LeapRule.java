@@ -12,6 +12,7 @@ public record LeapRule(Direction offset) implements MovementRule {
   public Set<Position> destinations(Position from, Board board, Piece self) {
     Position target = offset.from(from);
     boolean landable = board.isEmpty(target) || board.hasEnemyOf(target, self.team());
-    return landable ? Set.of(target) : Set.of();
+    //si puedo ocupar esa casilla, devuelvo un conj con esa casilla y sino uno vacio
+    return landable ? Set.of(target) : Set.of(); //solo una casilla
   }
 }
