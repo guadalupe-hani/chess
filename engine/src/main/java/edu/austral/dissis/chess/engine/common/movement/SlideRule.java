@@ -6,7 +6,7 @@ import edu.austral.dissis.chess.engine.common.Position;
 import java.util.HashSet;
 import java.util.Set;
 
-//desliza en una dirección hasta el borde o hasta la que puede comer
+// desliza en una dirección hasta el borde o hasta la que puede comer
 public record SlideRule(Direction direction) implements MovementRule {
 
   @Override

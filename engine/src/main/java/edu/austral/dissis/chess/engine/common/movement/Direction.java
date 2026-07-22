@@ -3,7 +3,7 @@ package edu.austral.dissis.chess.engine.common.movement;
 import edu.austral.dissis.chess.engine.common.Position;
 import java.util.List;
 
-//vector de desplazamiento en el tablero
+// vector de desplazamiento en el tablero
 public record Direction(int dx, int dy) {
 
   public static final Direction N = new Direction(0, -1);

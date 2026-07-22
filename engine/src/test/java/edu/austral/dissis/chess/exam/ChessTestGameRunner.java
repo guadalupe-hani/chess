@@ -103,7 +103,6 @@ public record ChessTestGameRunner(Game game) implements TestGameRunner {
     return new Board(testBoard.getSize().getCols(), testBoard.getSize().getRows(), pieces);
   }
 
-
   private static Piece prototype(Board reference, TestPiece testPiece) {
     ChessPieceType type = toPieceType(testPiece.getPieceTypeSymbol());
     Team team =

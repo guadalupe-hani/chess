@@ -48,7 +48,6 @@ public final class Game implements Playable {
     };
   }
 
-
   private GameState advanceTo(LegalMove legal, Turn turn) {
     GameState following =
         turnPolicy.afterMove(state(), legal.board(), turn, legal.captured(), ruleset);

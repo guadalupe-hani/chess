@@ -13,7 +13,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 
-//pinta la pieza seleccionada y sus destinos legales
 public final class BoardHighlighter {
   private static final Color HIGHLIGHT = Color.web("#4CAF50");
   private static final Color LIGHT_SQUARE = Color.WHITE;
@@ -34,8 +33,8 @@ public final class BoardHighlighter {
   private void onClick(Pane root, MouseEvent event) {
     indexSquares(root);
     Position clicked = squareAt(event);
-    if (clicked != null) {
-      updateSelection(clicked);
+    if (clicked != null && updateSelection(clicked)) {
+      event.consume();
     }
     Platform.runLater(
         () -> {
@@ -44,12 +43,16 @@ public final class BoardHighlighter {
         });
   }
 
-  private void updateSelection(Position clicked) {
-    if (clicked.equals(selected) || selected != null) {
+  private boolean updateSelection(Position clicked) {
+    if (selected != null) {
       selected = null;
-    } else if (!engine.legalDestinations(clicked).isEmpty()) {
-      selected = clicked;
+      return false;
     }
+    if (engine.legalDestinations(clicked).isEmpty()) {
+      return true;
+    }
+    selected = clicked;
+    return false;
   }
 
   private void repaint() {

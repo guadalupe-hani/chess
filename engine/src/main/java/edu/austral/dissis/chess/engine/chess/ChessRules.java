@@ -23,7 +23,6 @@ public final class ChessRules {
         List.of(new NoSelfCheck())); // after
   }
 
-
   public static List<WinCondition> standardWinConditions(MoveRuleset ruleset) {
     return List.of(new CheckmateRule(ruleset), new ExtinctionRule(ChessPieceType.KING));
   }

@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 
 public final class OnlineChessUiEngine implements ChessUiController, OnlineClient.Listener {
   private final OnlineClient client;
+  private final PieceIdTracker pieceIds = new PieceIdTracker();
   private final BehaviorSubject<GameState> states = BehaviorSubject.create();
   private volatile edu.austral.dissis.chess.engine.multiplayer.PlayerRole role =
       edu.austral.dissis.chess.engine.multiplayer.PlayerRole.SPECTATOR;
@@ -118,7 +119,17 @@ public final class OnlineChessUiEngine implements ChessUiController, OnlineClien
     return current == null ? null : toGameState(current, current.error());
   }
 
-  private static GameState toGameState(GameSnapshot snapshot, String error) {
+  private GameState toGameState(GameSnapshot snapshot, String error) {
+    java.util.Map<Position, PieceIdTracker.PieceKey> keys = new java.util.HashMap<>();
+    snapshot
+        .pieces()
+        .forEach(
+            piece ->
+                keys.put(
+                    new Position(piece.x(), piece.y()),
+                    new PieceIdTracker.PieceKey(piece.team(), piece.type())));
+    java.util.Map<Position, String> ids = pieceIds.assign(keys);
+
     List<ChessPiece> pieces = new ArrayList<>();
     snapshot
         .pieces()
@@ -126,7 +137,7 @@ public final class OnlineChessUiEngine implements ChessUiController, OnlineClien
             piece ->
                 pieces.add(
                     new ChessPiece(
-                        piece.team() + "-" + piece.type() + "-" + piece.x() + "-" + piece.y(),
+                        ids.get(new Position(piece.x(), piece.y())),
                         toColor(piece.team()),
                         new edu.austral.dissis.chess.gui.Position(piece.y() + 1, piece.x() + 1),
                         piece.type().toLowerCase())));

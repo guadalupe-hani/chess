@@ -17,7 +17,7 @@ import edu.austral.dissis.chess.engine.common.Team;
 import java.util.List;
 import java.util.function.Function;
 
-//Standard 8x8
+// Standard 8x8
 public final class StandardChess implements ChessVariant {
   private static final int SIZE = 8;
   private static final CastlingConfiguration CASTLING = CastlingConfiguration.standard();

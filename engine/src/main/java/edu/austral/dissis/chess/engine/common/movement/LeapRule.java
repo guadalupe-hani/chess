@@ -5,7 +5,7 @@ import edu.austral.dissis.chess.engine.common.Piece;
 import edu.austral.dissis.chess.engine.common.Position;
 import java.util.Set;
 
-//salta a una casilla fija (ignora lo que haya en el medio, ej caballo y rey)
+// salta a una casilla fija (ignora lo que haya en el medio, ej caballo y rey)
 public record LeapRule(Direction offset) implements MovementRule {
 
   @Override

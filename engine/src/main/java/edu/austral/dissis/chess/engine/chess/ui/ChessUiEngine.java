@@ -21,11 +21,13 @@ import io.reactivex.rxjava3.core.Observable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class ChessUiEngine implements ChessUiController {
   private final Game game;
+  private final PieceIdTracker pieceIds = new PieceIdTracker();
 
   public ChessUiEngine() {
     this(new StandardChess());
@@ -76,6 +78,32 @@ public final class ChessUiEngine implements ChessUiController {
         game.canRedo());
   }
 
+  private List<ChessPiece> toChessPieces(Board board) {
+    Map<edu.austral.dissis.chess.engine.common.Position, PieceIdTracker.PieceKey> keys =
+        new java.util.HashMap<>();
+    board
+        .pieces()
+        .forEach(
+            (position, piece) ->
+                keys.put(
+                    position,
+                    new PieceIdTracker.PieceKey(piece.team().name(), piece.type().name())));
+    Map<edu.austral.dissis.chess.engine.common.Position, String> ids = pieceIds.assign(keys);
+
+    List<ChessPiece> pieces = new ArrayList<>();
+    board
+        .pieces()
+        .forEach(
+            (position, piece) ->
+                pieces.add(
+                    new ChessPiece(
+                        ids.get(position),
+                        toColor(piece.team()),
+                        toUi(position),
+                        toPieceId(piece.type()))));
+    return pieces;
+  }
+
   public Set<Position> legalDestinations(Position from) {
     return game.legalDestinations(toEngine(from)).stream()
         .map(ChessUiEngine::toUi)
@@ -87,27 +115,6 @@ public final class ChessUiEngine implements ChessUiController {
         .getPiece(toEngine(position))
         .filter(piece -> piece.team().equals(game.activeTeam()))
         .isPresent();
-  }
-
-  private static List<ChessPiece> toChessPieces(Board board) {
-    List<ChessPiece> pieces = new ArrayList<>();
-    board
-        .pieces()
-        .forEach(
-            (position, piece) -> {
-              String id =
-                  piece.team().name()
-                      + "-"
-                      + piece.type().name()
-                      + "-"
-                      + position.x()
-                      + "-"
-                      + position.y();
-              pieces.add(
-                  new ChessPiece(
-                      id, toColor(piece.team()), toUi(position), toPieceId(piece.type())));
-            });
-    return pieces;
   }
 
   private static edu.austral.dissis.chess.engine.common.Position toEngine(Position position) {

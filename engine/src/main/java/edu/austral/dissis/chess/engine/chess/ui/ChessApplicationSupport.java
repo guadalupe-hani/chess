@@ -19,7 +19,15 @@ public final class ChessApplicationSupport {
   public static void start(Stage stage, ChessUiController engine, String title) {
     ImageResolver imageResolver = new CachedImageResolver(new DefaultImageResolver());
     GameView view = GameViewFactory.INSTANCE.create(imageResolver);
-    engine.process(view.inputEvents()).subscribe(view::applyState);
+    engine
+        .process(view.inputEvents())
+        .subscribe(
+            view::applyState,
+            error -> {
+              System.err.println(
+                  "[chess] Stream Rx cortado por error; no se procesan más jugadas:");
+              error.printStackTrace();
+            });
     stage.setTitle(title);
     stage.setScene(new Scene(view.pane()));
     stage.show();
